@@ -7,6 +7,7 @@ const userscripts = require('userscripts.js')
 const settings = require('util/settings/settings.js')
 const pageTranslations = require('pageTranslations.js')
 const PasswordManagers = require('passwordManager/passwordManager.js')
+const urlParser = require('util/urlParser.js')
 
 const remoteMenu = require('remoteMenuRenderer.js')
 
@@ -151,6 +152,13 @@ const webviewMenu = {
         }
       })
 
+      imageActions.push({
+        label: '🔗 ' + l('copyImageAddress'),
+        click: function () {
+          clipboard.writeText(mediaURL)
+        }
+      })
+
       menuSections.push(imageActions)
     }
 
@@ -265,10 +273,46 @@ const webviewMenu = {
             webviews.callAsync(tabs.getSelected(), 'goForward')
           } catch (e) { }
         }
+      },
+      {
+        label: '🔄 ' + l('reload'),
+        click: function () {
+          webviews.callAsync(tabs.getSelected(), 'reload')
+        }
+      },
+      {
+        label: '🔄 ' + l('forceReload'),
+        click: function () {
+          webviews.callAsync(tabs.getSelected(), 'reloadIgnoringCache')
+        }
       }
     ]
 
     menuSections.push(navigationActions)
+
+    /* bookmark */
+    if (currentTab.url && !urlParser.isInternalURL(currentTab.url)) {
+      menuSections.push([
+        {
+          label: '⭐ ' + l('addBookmark'),
+          click: function () {
+            ipc.send('setBookmark', { url: currentTab.url, title: currentTab.title })
+          }
+        }
+      ])
+    }
+
+    /* view page source */
+    menuSections.push([
+      {
+        label: '📄 ' + l('viewPageSource'),
+        click: function () {
+          webviews.callAsync(tabs.getSelected(), 'getURL').then(function (url) {
+            browserUI.addTab(tabs.add({ url: 'view-source:' + url }), { enterEditMode: false, openInBackground: false })
+          })
+        }
+      }
+    ])
 
     /* inspect element */
     menuSections.push([

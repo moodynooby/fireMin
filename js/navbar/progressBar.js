@@ -13,23 +13,24 @@ const progressBar = {
   update: function (bar, status) {
     if (status === 'start') {
       var loadID = Date.now().toString()
-      bar.setAttribute('loading', loadID) // we need to use unique ID's to ensure that the same page that was loading initialy is the same page that is loading 4 seconds later
-      setTimeout(function () {
-        if (bar.getAttribute('loading') === loadID) {
-          bar.hidden = false
-          requestAnimationFrame(function () {
-            bar.className = 'progress-bar p25'
-          })
-        }
-      }, 4000)
+      bar.setAttribute('loading', loadID)
+      // Show indeterminate progress immediately
+      bar.hidden = false
+      requestAnimationFrame(function () {
+        bar.className = 'progress-bar indeterminate'
+      })
+    } else if (status === 'progress') {
+      // Show determinate progress if percentage is provided
+      bar.hidden = false
+      bar.className = 'progress-bar p50'
     } else {
       bar.setAttribute('loading', 'false')
-      if (bar.classList.contains('p25')) {
+      if (!bar.classList.contains('p0')) {
         bar.className = 'progress-bar p100'
         setTimeout(function () {
           bar.className = 'progress-bar p0'
           bar.hidden = true
-        }, 500)
+        }, 300)
       }
     }
   }

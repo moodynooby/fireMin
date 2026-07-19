@@ -46,3 +46,35 @@ body.linux #findinpage-bar {
   margin: 0;
   border-radius: 50%;
 }
+
+/* Toggle buttons for match case, whole word, regex */
+.findinpage-toggle {
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 0.85em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.findinpage-toggle:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.findinpage-toggle.active {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.dark-theme .findinpage-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-theme .findinpage-toggle.active {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.findinpage-toggle-text {
+  font-weight: 500;
+}

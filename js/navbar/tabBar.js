@@ -49,6 +49,10 @@ const tabBar = {
     tabEl.setAttribute('data-tab', data.id)
     tabEl.setAttribute('role', 'tab')
 
+    if (data.pinned) {
+      tabEl.classList.add('pinned')
+    }
+
     tabEl.appendChild(readerView.getButton(data.id))
     tabEl.appendChild(tabAudio.getButton(data.id))
     tabEl.appendChild(progressBar.create())
@@ -66,6 +70,10 @@ const tabBar = {
 
     var closeTabButton = document.createElement('button')
     closeTabButton.className = 'tab-icon tab-close-button i carbon:close'
+
+    if (data.pinned) {
+      closeTabButton.hidden = true
+    }
 
     closeTabButton.addEventListener('click', function (e) {
       tabBar.events.emit('tab-closed', data.id)
@@ -105,8 +113,11 @@ const tabBar = {
     })
 
     tabEl.addEventListener('auxclick', function (e) {
-      if (e.which === 2) { // if mouse middle click -> close tab
-        tabBar.events.emit('tab-closed', data.id)
+      if (e.which === 2) { // if mouse middle click -> close tab (unless pinned)
+        var tabData = tabs.get(data.id)
+        if (!tabData.pinned) {
+          tabBar.events.emit('tab-closed', data.id)
+        }
       }
     })
 
@@ -138,6 +149,13 @@ const tabBar = {
   },
   updateTab: function (tabId, tabEl = tabBar.getTab(tabId)) {
     var tabData = tabs.get(tabId)
+
+    // update pinned state
+    if (tabData.pinned) {
+      tabEl.classList.add('pinned')
+    } else {
+      tabEl.classList.remove('pinned')
+    }
 
     // update tab title
     var tabTitle
@@ -177,6 +195,14 @@ const tabBar = {
     // update tab audio icon
     var audioButton = tabEl.querySelector('.tab-audio-button')
     tabAudio.updateButton(tabId, audioButton)
+
+    // update close button visibility for pinned tabs
+    var closeTabButton = tabEl.querySelector('.tab-close-button')
+    if (tabData.pinned) {
+      closeTabButton.hidden = true
+    } else {
+      closeTabButton.hidden = false
+    }
 
     tabEl.querySelectorAll('.permission-request-icon').forEach(el => el.remove())
 
@@ -290,7 +316,7 @@ webviews.bindEvent('did-stop-loading', function (tabId) {
 })
 
 tasks.on('tab-updated', function (id, key) {
-  var updateKeys = ['title', 'secure', 'url', 'muted', 'hasAudio']
+  var updateKeys = ['title', 'secure', 'url', 'muted', 'hasAudio', 'pinned']
   if (updateKeys.includes(key)) {
     tabBar.updateTab(id)
   }

@@ -3,11 +3,64 @@ const browserUI = require('browserUI.js')
 const webviews = require('webviews.js')
 const readerView = require('readerView.js')
 const urlParser = require('util/urlParser.js')
+const tabAudio = require('tabAudio.js')
 
 const tabContextMenu = {
   show: function (tabId) {
+    const tab = tabs.get(tabId)
+    const currentIndex = tabs.getIndex(tabId)
+    const tabCount = tabs.count()
+
     const tabMenu = [
       [
+        // Close tab
+        {
+          label: '❌ '+l('tabMenuCloseTab'),
+          click: function () {
+            browserUI.closeTab(tabId)
+          }
+        },
+        // Close other tabs
+        {
+          label: '❌ '+l('tabMenuCloseOtherTabs'),
+          click: function () {
+            var tabsToClose = []
+            tabs.forEach(function (t) {
+              if (t.id !== tabId) {
+                tabsToClose.push(t.id)
+              }
+            })
+            tabsToClose.forEach(function (id) {
+              browserUI.destroyTab(id)
+            })
+          }
+        },
+        // Close tabs to the right
+        {
+          label: '❌ '+l('tabMenuCloseTabsToRight'),
+          click: function () {
+            var tabsToClose = []
+            tabs.forEach(function (t, i) {
+              if (i > currentIndex) {
+                tabsToClose.push(t.id)
+              }
+            })
+            tabsToClose.forEach(function (id) {
+              browserUI.destroyTab(id)
+            })
+          },
+          enabled: currentIndex < tabCount - 1
+        },
+        { type: 'separator' },
+        // Pin/Unpin tab
+        {
+          label: tab.pinned ? '📌 '+l('tabMenuUnpinTab') : '📌 '+l('tabMenuPinTab'),
+          click: function () {
+            tabs.update(tabId, { pinned: !tab.pinned })
+            tabBar.updateAll()
+          }
+        },
+        // Duplicate tab
         {
           label: '🔁 '+l('appMenuDuplicateTab'),
           click: function () {
@@ -18,6 +71,7 @@ const tabContextMenu = {
             browserUI.addTab(newTab, { enterEditMode: false })
           }
         },
+        // Move to new window
         {
           label: '⧉ '+l('tabMenuNewWindow'),
           click: function () {
@@ -37,16 +91,25 @@ const tabContextMenu = {
 
             browserUI.switchToTask(tasks.getSelected().id)
           }
+        },
+        { type: 'separator' },
+        // Mute/Unmute tab
+        {
+          label: tab.muted ? '🔊 '+l('tabMenuUnmuteTab') : '🔇 '+l('tabMenuMuteTab'),
+          click: function () {
+            tabAudio.toggleAudio(tabId)
+          }
         }
       ]
     ]
 
-    if (tabs.get(tabId).url && (readerView.isReader(tabId) || !urlParser.isInternalURL(tabs.get(tabId).url))) {
+    // Reader view options
+    if (tab.url && (readerView.isReader(tabId) || !urlParser.isInternalURL(tab.url))) {
       if (!readerView.isReader(tabId)) {
         tabMenu[0].push({
           label: '📖 '+l('enterReaderView'),
           click: function () {
-            readerView.enter(tabId, tabs.get(tabId).url)
+            readerView.enter(tabId, tab.url)
           }
         })
       } else {
@@ -59,12 +122,13 @@ const tabContextMenu = {
       }
     }
 
-    tabMenu[0].push( {
+    // Reload
+    tabMenu[0].push({
       label: '🔄 '+l('tabMenuReload'),
       click: function () {
-        if (tabs.get(tabId).url.startsWith(webviews.internalPages.error)) {
+        if (tab.url.startsWith(webviews.internalPages.error)) {
           // reload the original page rather than show the error page again
-          webviews.update(tabId, new URL(tabs.get(tabId).url).searchParams.get('url'))
+          webviews.update(tabId, new URL(tab.url).searchParams.get('url'))
         } else {
           // this can't be an error page, use the normal reload method
           webviews.callAsync(tabId, 'reload')

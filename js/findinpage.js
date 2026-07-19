@@ -9,7 +9,22 @@ var findinpage = {
   previous: document.getElementById('findinpage-previous-match'),
   next: document.getElementById('findinpage-next-match'),
   endButton: document.getElementById('findinpage-end'),
+  matchCaseButton: document.getElementById('findinpage-match-case'),
+  wholeWordButton: document.getElementById('findinpage-whole-word'),
+  regexButton: document.getElementById('findinpage-regex'),
   activeTab: null,
+  options: {
+    matchCase: false,
+    wholeWord: false,
+    regex: false
+  },
+  getFindOptions: function () {
+    return {
+      matchCase: findinpage.options.matchCase,
+      wholeWord: findinpage.options.wholeWord,
+      regularExpression: findinpage.options.regex
+    }
+  },
   start: function (options) {
     webviews.releaseFocus()
 
@@ -29,7 +44,7 @@ var findinpage = {
     findinpage.input.select()
 
     if (findinpage.input.value) {
-      webviews.callAsync(findinpage.activeTab, 'findInPage', findinpage.input.value)
+      webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, findinpage.getFindOptions()])
     }
   },
   end: function (options) {
@@ -50,6 +65,17 @@ var findinpage = {
     }
 
     findinpage.activeTab = null
+  },
+  toggleOption: function (option) {
+    findinpage.options[option] = !findinpage.options[option]
+    // Update button states
+    findinpage.matchCaseButton.classList.toggle('active', findinpage.options.matchCase)
+    findinpage.wholeWordButton.classList.toggle('active', findinpage.options.wholeWord)
+    findinpage.regexButton.classList.toggle('active', findinpage.options.regex)
+    // Re-run search with new options
+    if (findinpage.input.value) {
+      webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, findinpage.getFindOptions()])
+    }
   }
 }
 
@@ -63,7 +89,7 @@ findinpage.endButton.addEventListener('click', function () {
 
 findinpage.input.addEventListener('input', function (e) {
   if (this.value) {
-    webviews.callAsync(findinpage.activeTab, 'findInPage', findinpage.input.value)
+    webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, findinpage.getFindOptions()])
   } else {
     webviews.callAsync(findinpage.activeTab, 'stopFindInPage', 'clearSelection')
     findinpage.counter.textContent = ''
@@ -74,7 +100,8 @@ findinpage.input.addEventListener('keypress', function (e) {
   if (e.keyCode === 13) { // Return/Enter key
     webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, {
       forward: !e.shiftKey, // find previous if Shift is pressed
-      findNext: false
+      findNext: false,
+      ...findinpage.getFindOptions()
     }])
   }
 })
@@ -82,7 +109,8 @@ findinpage.input.addEventListener('keypress', function (e) {
 findinpage.previous.addEventListener('click', function (e) {
   webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, {
     forward: false,
-    findNext: false
+    findNext: false,
+    ...findinpage.getFindOptions()
   }])
   findinpage.input.focus()
 })
@@ -90,7 +118,8 @@ findinpage.previous.addEventListener('click', function (e) {
 findinpage.next.addEventListener('click', function (e) {
   webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, {
     forward: true,
-    findNext: false
+    findNext: false,
+    ...findinpage.getFindOptions()
   }])
   findinpage.input.focus()
 })
@@ -132,6 +161,19 @@ keybindings.defineShortcut('followLink', function () {
 
 keybindings.defineShortcut({ keys: 'esc' }, function (e) {
   findinpage.end()
+})
+
+// Toggle button event listeners
+findinpage.matchCaseButton.addEventListener('click', function () {
+  findinpage.toggleOption('matchCase')
+})
+
+findinpage.wholeWordButton.addEventListener('click', function () {
+  findinpage.toggleOption('wholeWord')
+})
+
+findinpage.regexButton.addEventListener('click', function () {
+  findinpage.toggleOption('regex')
 })
 
 module.exports = findinpage
