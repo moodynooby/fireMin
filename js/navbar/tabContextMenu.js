@@ -4,6 +4,8 @@ const webviews = require('webviews.js')
 const readerView = require('readerView.js')
 const urlParser = require('util/urlParser.js')
 const tabAudio = require('tabAudio.js')
+const tabSuspender = require('tabState/tabSuspender.js')
+const tabSuspender = require('tabState/tabSuspender.js')
 
 const tabContextMenu = {
   show: function (tabId) {
@@ -98,6 +100,27 @@ const tabContextMenu = {
           label: tab.muted ? '🔊 '+l('tabMenuUnmuteTab') : '🔇 '+l('tabMenuMuteTab'),
           click: function () {
             tabAudio.toggleAudio(tabId)
+          }
+        },
+        { type: 'separator' },
+        // Suspend/Unsuspend tab
+        {
+          label: tabSuspender.isSuspended(tabId) ? '❄️ '+l('tabMenuUnsuspendTab') : '❄️ '+l('tabMenuSuspendTab'),
+          click: function () {
+            tabSuspender.toggleSuspend(tabId)
+          }
+        },
+        { type: 'separator' },
+        // Suspend/Unsuspend tab
+        {
+          label: tabSuspender.isSuspended(tabId) ? '⚡ '+l('tabMenuUnsuspendTab') : '❄️ '+l('tabMenuSuspendTab'),
+          click: function () {
+            if (tabSuspender.isSuspended(tabId)) {
+              tabSuspender.unsuspend(tabId)
+            } else {
+              tabSuspender.suspend(tabId)
+            }
+            tabBar.updateAll()
           }
         }
       ]

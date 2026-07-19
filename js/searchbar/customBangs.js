@@ -16,6 +16,9 @@ const bookmarkConverter = require('bookmarkConverter.js')
 const searchbarPlugins = require('searchbar/searchbarPlugins.js')
 const tabEditor = require('navbar/tabEditor.js')
 const formatRelativeDate = require('util/relativeDate.js')
+const tabSuspender = require('tabState/tabSuspender.js')
+const aiService = require('ai/aiService.js')
+const aiService = require('ai/aiService.js')
 
 function moveToTaskCommand (taskId) {
   // remove the tab from the current task
@@ -120,18 +123,6 @@ function initialize () {
     isAction: true,
     fn: function (text) {
       webviews.callAsync(tabs.getSelected(), 'goForward')
-    }
-  })
-
-  bangsPlugin.registerCustomBang({
-    phrase: '!screenshot',
-    snippet: l('takeScreenshot'),
-    icon: 'carbon:image',
-    isAction: true,
-    fn: function (text) {
-      setTimeout(function () { // wait so that the view placeholder is hidden
-        ipcRenderer.send('saveViewCapture', { id: tabs.getSelected() })
-      }, 400)
     }
   })
 
@@ -370,6 +361,346 @@ function initialize () {
         places.updateItem(url, {
           isBookmarked: true,
           tags: (text ? text.split(/\s/g).map(t => t.replace('#', '').trim()) : [])
+        })
+      }
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!suspend',
+    snippet: 'Suspend current tab to save memory',
+    icon: 'carbon:snowflake',
+    isAction: true,
+    fn: function (text) {
+      tabSuspender.suspend(tabs.getSelected())
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!unsuspend',
+    snippet: 'Unsuspend the current tab',
+    icon: 'carbon:snowflake',
+    isAction: true,
+    fn: function (text) {
+      tabSuspender.unsuspend(tabs.getSelected())
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!togglesuspend',
+    snippet: 'Toggle suspend state of current tab',
+    icon: 'carbon:snowflake',
+    isAction: true,
+    fn: function (text) {
+      tabSuspender.toggleSuspend(tabs.getSelected())
+    }
+  })
+
+  // AI bangs
+  bangsPlugin.registerCustomBang({
+    phrase: '!summarize',
+    snippet: 'Summarize the current page using AI',
+    icon: 'carbon:document',
+    isAction: true,
+    fn: async function (text) {
+      var tabId = tabs.getSelected()
+      var tab = tabs.get(tabId)
+      if (!tab || !tab.url) return
+
+      searchbarPlugins.setTopAnswer('bangs', {
+        title: 'Summarizing...',
+        icon: 'carbon:document',
+        descriptionBlock: 'Please wait while AI summarizes the page content.'
+      })
+
+      try {
+        // Get page text via executeJavaScript
+        webviews.callAsync(tabId, 'executeJavaScript', `
+          (function() {
+            var text = '';
+            var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+            while(walk.nextNode()) {
+              var node = walk.currentNode;
+              if (node.parentElement && 
+                  !['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(node.parentElement.tagName) &&
+                  node.textContent.trim().length > 0) {
+                text += node.textContent.trim() + ' ';
+              }
+            }
+            return text.substring(0, 8000);
+          })()
+        `, async function (err, pageText) {
+          if (err || !pageText) {
+            searchbarPlugins.setTopAnswer('bangs', {
+              title: 'Error',
+              icon: 'carbon:warning',
+              descriptionBlock: 'Could not extract page content.'
+            })
+            return
+          }
+
+          try {
+            var summary = await aiService.summarize(pageText)
+            searchbarPlugins.setTopAnswer('bangs', {
+              title: 'Summary',
+              icon: 'carbon:document',
+              descriptionBlock: summary
+            })
+          } catch (e) {
+            searchbarPlugins.setTopAnswer('bangs', {
+              title: 'AI Error',
+              icon: 'carbon:warning',
+              descriptionBlock: 'Failed to generate summary. Check your AI settings.'
+            })
+          }
+        })
+      } catch (e) {
+        searchbarPlugins.setTopAnswer('bangs', {
+          title: 'Error',
+          icon: 'carbon:warning',
+          descriptionBlock: 'Failed to extract page content.'
+        })
+      }
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!ask',
+    snippet: 'Ask a question about the current page',
+    icon: 'carbon:chat',
+    isAction: false,
+    fn: async function (question) {
+      if (!question) return
+
+      var tabId = tabs.getSelected()
+      var tab = tabs.get(tabId)
+      if (!tab || !tab.url) return
+
+      searchbarPlugins.setTopAnswer('bangs', {
+        title: 'Thinking...',
+        icon: 'carbon:chat',
+        descriptionBlock: 'Processing your question...'
+      })
+
+      try {
+        webviews.callAsync(tabId, 'executeJavaScript', `
+          (function() {
+            var text = '';
+            var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+            while(walk.nextNode()) {
+              var node = walk.currentNode;
+              if (node.parentElement && 
+                  !['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(node.parentElement.tagName) &&
+                  node.textContent.trim().length > 0) {
+                text += node.textContent.trim() + ' ';
+              }
+            }
+            return text.substring(0, 8000);
+          })()
+        `, async function (err, pageText) {
+          if (err || !pageText) {
+            searchbarPlugins.setTopAnswer('bangs', {
+              title: 'Error',
+              icon: 'carbon:warning',
+              descriptionBlock: 'Could not extract page content.'
+            })
+            return
+          }
+
+          try {
+            var answer = await aiService.ask(pageText, question)
+            searchbarPlugins.setTopAnswer('bangs', {
+              title: 'Answer',
+              icon: 'carbon:chat',
+              descriptionBlock: answer,
+              attribution: 'Based on current page content'
+            })
+          } catch (e) {
+            searchbarPlugins.setTopAnswer('bangs', {
+              title: 'AI Error',
+              icon: 'carbon:warning',
+              descriptionBlock: 'Failed to get answer. Check your AI settings.'
+            })
+          }
+        })
+      } catch (e) {
+        searchbarPlugins.setTopAnswer('bangs', {
+          title: 'Error',
+          icon: 'carbon:warning',
+          descriptionBlock: 'Failed to extract page content.'
+        })
+      }
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!suspend',
+    snippet: 'Suspend current tab to save memory',
+    icon: 'carbon:snowflake',
+    isAction: true,
+    fn: function (text) {
+      var tabId = tabs.getSelected()
+      if (tabId) {
+        tabSuspender.suspend(tabId)
+        tabBar.updateAll()
+      }
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!unsuspend',
+    snippet: 'Restore a suspended tab',
+    icon: 'carbon:zoom-in',
+    isAction: true,
+    fn: function (text) {
+      var tabId = tabs.getSelected()
+      if (tabId && tabSuspender.isSuspended(tabId)) {
+        tabSuspender.unsuspend(tabId)
+        tabBar.updateAll()
+      }
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!restoretabs',
+    snippet: 'Restore all suspended tabs',
+    icon: 'carbon:renew',
+    isAction: true,
+    fn: function (text) {
+      tabSuspender.restoreAll()
+      tabBar.updateAll()
+    }
+  })
+
+  // AI bangs
+  bangsPlugin.registerCustomBang({
+    phrase: '!summarize',
+    snippet: 'Summarize the current page using AI',
+    icon: 'carbon:ai-status-complete',
+    isAction: true,
+    fn: async function (text) {
+      if (!aiService.isEnabled()) {
+        searchbarPlugins.addResult('bangs', {
+          title: 'AI features are disabled. Enable in settings.',
+          icon: 'carbon:warning'
+        })
+        return
+      }
+
+      var tabId = tabs.getSelected()
+      if (!tabId || !webviews.hasViewForTab(tabId)) {
+        searchbarPlugins.addResult('bangs', {
+          title: 'No page loaded to summarize',
+          icon: 'carbon:warning'
+        })
+        return
+      }
+
+      searchbarPlugins.addResult('bangs', {
+        title: 'Summarizing...',
+        icon: 'carbon:hourglass'
+      })
+
+      try {
+        var pageText = await new Promise(function (resolve, reject) {
+          webviews.callAsync(tabId, 'executeJavaScript', `
+            (function() {
+              return document.body ? document.body.innerText.substring(0, 5000) : ''
+            })()
+          `, function (err, text) {
+            if (err) reject(err)
+            else resolve(text)
+          })
+        })
+
+        var summary = await aiService.summarize(pageText)
+
+        searchbarPlugins.reset('bangs')
+        searchbarPlugins.setTopAnswer('bangs', {
+          title: 'Summary',
+          descriptionBlock: summary,
+          icon: 'carbon:ai-status-complete'
+        })
+      } catch (e) {
+        searchbarPlugins.reset('bangs')
+        searchbarPlugins.addResult('bangs', {
+          title: 'Error: ' + e.message,
+          icon: 'carbon:error'
+        })
+      }
+    }
+  })
+
+  bangsPlugin.registerCustomBang({
+    phrase: '!ask',
+    snippet: 'Ask a question about the current page',
+    icon: 'carbon:chat',
+    isAction: false,
+    showSuggestions: function (text, input, event) {
+      searchbarPlugins.reset('bangs')
+
+      searchbarPlugins.addResult('bangs', {
+        title: 'Type your question...',
+        secondaryText: 'e.g., !ask what is this article about',
+        icon: 'carbon:chat'
+      })
+    },
+    fn: async function (text) {
+      if (!aiService.isEnabled()) {
+        searchbarPlugins.addResult('bangs', {
+          title: 'AI features are disabled. Enable in settings.',
+          icon: 'carbon:warning'
+        })
+        return
+      }
+
+      if (!text) {
+        searchbarPlugins.addResult('bangs', {
+          title: 'Please provide a question after !ask',
+          icon: 'carbon:warning'
+        })
+        return
+      }
+
+      var tabId = tabs.getSelected()
+      if (!tabId || !webviews.hasViewForTab(tabId)) {
+        searchbarPlugins.addResult('bangs', {
+          title: 'No page loaded to ask about',
+          icon: 'carbon:warning'
+        })
+        return
+      }
+
+      searchbarPlugins.addResult('bangs', {
+        title: 'Thinking...',
+        icon: 'carbon:hourglass'
+      })
+
+      try {
+        var pageText = await new Promise(function (resolve, reject) {
+          webviews.callAsync(tabId, 'executeJavaScript', `
+            (function() {
+              return document.body ? document.body.innerText.substring(0, 5000) : ''
+            })()
+          `, function (err, text) {
+            if (err) reject(err)
+            else resolve(text)
+          })
+        })
+
+        var answer = await aiService.ask(pageText, text)
+
+        searchbarPlugins.reset('bangs')
+        searchbarPlugins.setTopAnswer('bangs', {
+          title: text,
+          descriptionBlock: answer,
+          icon: 'carbon:ai-status-complete'
+        })
+      } catch (e) {
+        searchbarPlugins.reset('bangs')
+        searchbarPlugins.addResult('bangs', {
+          title: 'Error: ' + e.message,
+          icon: 'carbon:error'
         })
       }
     }

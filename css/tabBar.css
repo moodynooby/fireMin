@@ -468,3 +468,19 @@ body:not(.dark-theme) .progress-bar {
     transform: translateX(400%);
   }
 }
+
+/* suspended tab indicator */
+
+.tab-item.tab-suspended {
+  opacity: 0.7;
+}
+.tab-item.tab-suspended:hover {
+  opacity: 1;
+}
+.tab-item .icon-tab-suspended {
+  color: #4FC3F7;
+  font-size: 1em;
+}
+.dark-theme .tab-item .icon-tab-suspended {
+  color: #81D4FA;
+}

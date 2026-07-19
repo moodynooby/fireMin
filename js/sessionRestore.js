@@ -4,6 +4,8 @@ var tabEditor = require('navbar/tabEditor.js')
 var tabState = require('tabState.js')
 var settings = require('util/settings/settings.js')
 var taskOverlay = require('taskOverlay/taskOverlay.js')
+var tabSuspender = require('tabState/tabSuspender.js')
+var memoryMonitor = require('tabState/memoryMonitor.js')
 const writeFileAtomic = require('write-file-atomic')
 
 const sessionRestore = {
@@ -50,6 +52,29 @@ const sessionRestore = {
         })
       }
       sessionRestore.previousState = stateString
+    }
+
+    // Auto-suspend based on inactivity and memory pressure
+    if (settings.get('autoSuspendTabs')) {
+      tabSuspender.autoSuspendByInactivity()
+    }
+
+    if (settings.get('autoSuspendOnMemoryPressure')) {
+      var pressure = memoryMonitor.getPressureLevel()
+      if (pressure === 'high') {
+        // Suspend oldest tabs under high memory pressure
+        var suspendableTabs = tabSuspender.getTabsByInactivity()
+        for (var i = 0; i < suspendableTabs.length; i++) {
+          tabSuspender.suspend(suspendableTabs[i].id)
+        }
+      } else if (pressure === 'medium') {
+        // Suspend oldest 50% of tabs under medium pressure
+        var suspendableTabs = tabSuspender.getTabsByInactivity()
+        var suspendCount = Math.ceil(suspendableTabs.length / 2)
+        for (var i = 0; i < suspendCount; i++) {
+          tabSuspender.suspend(suspendableTabs[i].id)
+        }
+      }
     }
   },
   restoreFromFile: function () {

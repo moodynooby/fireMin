@@ -216,6 +216,43 @@
     </div>
   </div>
 
+  <!-- Notepad -->
+  <div id="notepad-viewer" class="modal" hidden>
+    <div class="notepad-sidebar">
+      <div class="notepad-sidebar-header">
+        <h3>Notepad</h3>
+        <button class="notepad-new-btn" onclick="require('notepad.js').createNote()">+ New</button>
+      </div>
+      <input type="text" class="notepad-search" placeholder="Search notes..." />
+      <div id="notepad-notes-list"></div>
+    </div>
+    <div class="notepad-main">
+      <div class="notepad-toolbar">
+        <button onclick="require('notepad.js').hide()" title="Close">✕</button>
+        <div class="separator"></div>
+        <span id="notepad-current-title" style="flex:1;font-weight:500;">No note selected</span>
+        <button onclick="require('notepad.js').exportNote()" title="Export">Export</button>
+        <button onclick="if(confirm('Delete this note?'))require('notepad.js').deleteNote(require('notepad.js').currentNote?.id)" title="Delete">Delete</button>
+      </div>
+      <div id="notepad-editor-content"></div>
+      <div class="notepad-footer">
+        <span id="notepad-status">Auto-saves to disk</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clipboard History -->
+  <div id="clipboard-viewer" class="modal" hidden>
+    <div class="clipboard-header">
+      <h2>Clipboard History</h2>
+      <div class="clipboard-header-actions">
+        <button onclick="require('clipboardManager.js').clearAll()">Clear All</button>
+        <button onclick="require('clipboardManager.js').hide()">✕</button>
+      </div>
+    </div>
+    <div id="clipboard-history-list"></div>
+  </div>
+
   <!-- add scripts in Gruntfile.js -->
 
   <script src="dist/bundle.js"></script>

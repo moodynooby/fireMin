@@ -383,6 +383,22 @@ app.on('ready', function () {
   mainMenu = buildAppMenu()
   Menu.setApplicationMenu(mainMenu)
   createDockMenu()
+
+  // Initialize clipboard monitor
+  try {
+    const clipboardMonitor = require('./clipboardMonitor.js')
+    clipboardMonitor.initialize(userDataPath)
+  } catch (e) {
+    console.warn('Failed to initialize clipboard monitor:', e)
+  }
+
+  // Initialize screenshot module
+  try {
+    const screenshot = require('./screenshot.js')
+    screenshot.initialize()
+  } catch (e) {
+    console.warn('Failed to initialize screenshot module:', e)
+  }
 })
 
 app.on('open-url', function (e, url) {

@@ -22,6 +22,8 @@ const modules = [
   'css/passwordViewer.css',
   'css/toast.css',
   'css/commandPalette.css',
+  'css/notepad.css',
+  'css/clipboardManager.css',
   'node_modules/dragula/dist/dragula.min.css'
 ]
 

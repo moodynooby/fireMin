@@ -33,8 +33,14 @@ var defaultKeyMap = {
   followLink: 'mod+enter',
   fillPassword: 'mod+\\',
   toggleTabAudio: 'shift+mod+m',
+  suspendTab: 'shift+mod+s',
+  openNotepad: 'shift+mod+n',
+  showClipboardHistory: 'shift+mod+v',
+  takeScreenshot: 'shift+mod+x',
+  aiAction: 'shift+mod+a',
   showHistory: 'shift+mod+h',
-  openCommandPalette: ['ctrl+shift+space', 'ctrl+p']
+  openCommandPalette: ['ctrl+shift+space', 'ctrl+p'],
+  suspendTab: 'shift+mod+s'
 }
 /* Utility function to override default mapping with user settings */
 function userKeyMap (settings) {

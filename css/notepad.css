@@ -1,0 +1,208 @@
+#notepad-viewer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  display: flex;
+  background: var(--theme-background-color);
+}
+
+#notepad-viewer[hidden] {
+  display: none;
+}
+
+.notepad-sidebar {
+  width: 250px;
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.dark-mode .notepad-sidebar {
+  background: rgba(255, 255, 255, 0.02);
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+.notepad-sidebar-header {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dark-mode .notepad-sidebar-header {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.notepad-sidebar-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.notepad-new-btn {
+  background: none;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.notepad-new-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .notepad-new-btn {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.dark-mode .notepad-new-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.notepad-search {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  background: transparent;
+  outline: none;
+}
+
+.dark-mode .notepad-search {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+#notepad-notes-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.notepad-note-item {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.notepad-note-item:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.notepad-note-item.active {
+  background: rgba(0, 123, 255, 0.1);
+}
+
+.dark-mode .notepad-note-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dark-mode .notepad-note-item.active {
+  background: rgba(0, 123, 255, 0.2);
+}
+
+.notepad-note-title {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notepad-note-date {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-top: 0.25rem;
+}
+
+.notepad-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.notepad-toolbar {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dark-mode .notepad-toolbar {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.notepad-toolbar button {
+  background: none;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.notepad-toolbar button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .notepad-toolbar button {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .notepad-toolbar button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.notepad-toolbar .separator {
+  width: 1px;
+  height: 1.5rem;
+  background: rgba(0, 0, 0, 0.15);
+  margin: 0 0.25rem;
+}
+
+.dark-mode .notepad-toolbar .separator {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#notepad-editor-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+#notepad-editor-content .tiptap {
+  outline: none;
+  min-height: 100%;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+#notepad-editor-content .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  height: 0;
+}
+
+.dark-mode #notepad-editor-content .tiptap p.is-editor-empty:first-child::before {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.notepad-footer {
+  padding: 0.5rem 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.dark-mode .notepad-footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}

@@ -270,6 +270,19 @@ const defaultKeybindings = {
       tabEditor.show(tabs.getSelected(), '!history ')
     })
 
+    keybindings.defineShortcut('suspendTab', function () {
+      var tabSuspender = require('tabState/tabSuspender.js')
+      var tabId = tabs.getSelected()
+      if (!tabId) return
+
+      if (tabSuspender.isSuspended(tabId)) {
+        tabSuspender.unsuspend(tabId)
+      } else {
+        tabSuspender.suspend(tabId)
+      }
+      tabBar.updateAll()
+    })
+
     keybindings.defineShortcut('copyPageURL', function () {
       const tab = tabs.get(tabs.getSelected())
       const url = urlParser.getSourceURL(tab.url)

@@ -1,4 +1,5 @@
 var settings = require('util/settings/settings.js')
+var tabSuspender = require('tabState/tabSuspender.js')
 
 const performanceSettings = {
   initialize: function () {
@@ -15,6 +16,19 @@ const performanceSettings = {
     if (settings.get('preloadNextPage') === undefined) {
       settings.set('preloadNextPage', true)
     }
+    // Initialize tab suspension defaults
+    if (settings.get('autoSuspendTabs') === undefined) {
+      settings.set('autoSuspendTabs', true)
+    }
+    if (settings.get('autoSuspendTimeout') === undefined) {
+      settings.set('autoSuspendTimeout', 10)
+    }
+    if (settings.get('autoSuspendOnMemoryPressure') === undefined) {
+      settings.set('autoSuspendOnMemoryPressure', true)
+    }
+    if (settings.get('memoryThresholdMB') === undefined) {
+      settings.set('memoryThresholdMB', 2048)
+    }
   },
 
   applySettings: function () {
@@ -25,10 +39,27 @@ const performanceSettings = {
       process.env.DISABLE_GPU = true
     }
 
-    // Apply tab caching limits
+    // Apply tab caching limits - suspend excess tabs
     if (settings.get('limitTabCaching')) {
       const maxTabs = settings.get('maxCachedTabs')
-      // Implementation will be handled by tab manager
+      // Count active (non-suspended) tabs
+      var activeTabCount = 0
+      tasks.forEach(function (task) {
+        task.tabs.forEach(function (tab) {
+          if (!tabSuspender.isSuspended(tab.id)) {
+            activeTabCount++
+          }
+        })
+      })
+
+      // If we exceed the limit, suspend oldest tabs
+      if (activeTabCount > maxTabs) {
+        var suspendable = tabSuspender.getTabsByInactivity()
+        var toSuspend = activeTabCount - maxTabs
+        for (var i = 0; i < Math.min(toSuspend, suspendable.length); i++) {
+          tabSuspender.suspend(suspendable[i].id)
+        }
+      }
     }
   }
 }

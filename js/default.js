@@ -165,6 +165,12 @@ require('sessionRestore.js').initialize()
 require('bookmarkConverter.js').initialize()
 require('newTabPage.js').initialize()
 require('macHandoff.js').initialize()
+require('tabState/memoryMonitor.js').initialize()
+require('ai/tagSuggester.js').initialize()
+require('notepad.js').initialize()
+require('clipboardManager.js').initialize()
+require('screenshot.js').initialize()
+require('ai/aiActionAgent.js').initialize()
 
 // default searchbar plugins
 
@@ -179,6 +185,7 @@ require('searchbar/bookmarkManager.js').initialize()
 require('searchbar/historyViewer.js').initialize()
 require('searchbar/shortcutButtons.js').initialize()
 require('searchbar/calculatorPlugin.js').initialize()
+require('searchbar/aiQAPlugin.js').initialize()
 require('commandPalette.js').initialize()
 require('tabPreview.js').initialize()
 

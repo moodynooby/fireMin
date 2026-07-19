@@ -105,6 +105,101 @@
       <input type="checkbox" id="preload-next-page" />
       <label for="preload-next-page">Preload Next Page</label>
     </div>
+
+    <h3>Tab Memory Management</h3>
+
+    <div class="setting-section">
+      <input type="checkbox" id="auto-suspend-tabs" />
+      <label for="auto-suspend-tabs">Auto-suspend inactive tabs</label>
+      <div class="settings-info-subheading setting-secondary-label">
+        Automatically suspend tabs that haven't been used for a while to save memory
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <label for="inactivity-timeout">Inactivity timeout (minutes):</label>
+      <select id="inactivity-timeout" class="form-select">
+        <option value="5">5 minutes</option>
+        <option value="10">10 minutes</option>
+        <option value="15">15 minutes</option>
+        <option value="30">30 minutes</option>
+      </select>
+    </div>
+
+    <div class="setting-section">
+      <input type="checkbox" id="auto-suspend-on-memory-pressure" />
+      <label for="auto-suspend-on-memory-pressure">Suspend tabs when memory is high</label>
+      <div class="settings-info-subheading setting-secondary-label">
+        Automatically suspend inactive tabs when browser memory usage exceeds the threshold
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <label for="memory-threshold-mb">Memory threshold (MB):</label>
+      <input type="number" id="memory-threshold-mb" min="512" max="8192" step="256" value="2048" />
+    </div>
+
+    <h3>AI Features</h3>
+
+    <div class="setting-section">
+      <input type="checkbox" id="ai-enabled" />
+      <label for="ai-enabled">Enable AI Features</label>
+      <div class="settings-info-subheading setting-secondary-label">
+        Enable AI-powered features like page summarization and content Q&A
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <label for="ai-backend">AI Backend:</label>
+      <select id="ai-backend" class="form-select">
+        <option value="local">Local (on-device, slower)</option>
+        <option value="cloud">Cloud (faster, requires API key)</option>
+        <option value="hybrid" selected>Hybrid (try local first, then cloud)</option>
+      </select>
+    </div>
+
+    <div class="setting-section">
+      <label for="ai-cloud-provider">Cloud Provider:</label>
+      <select id="ai-cloud-provider" class="form-select">
+        <option value="groq">Groq (Recommended - Free, Fast)</option>
+        <option value="gemini">Google Gemini (Free)</option>
+        <option value="mistral">Mistral AI (Free tier)</option>
+        <option value="huggingface">Hugging Face (Free tier)</option>
+      </select>
+      <div class="settings-info-subheading setting-secondary-label">
+        All providers offer free tiers. Get your API key from the provider's website.
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <label for="ai-api-key">API Key:</label>
+      <input type="password" id="ai-api-key" placeholder="Enter your API key" style="width: 100%; max-width: 400px;" />
+      <div class="settings-info-subheading setting-secondary-label" id="ai-provider-info">
+        Get a free key at console.groq.com
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <label for="ai-model">Model:</label>
+      <select id="ai-model" class="form-select">
+        <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Groq)</option>
+        <option value="llama-3.1-8b-instant">Llama 3.1 8B (Groq, faster)</option>
+      </select>
+    </div>
+
+    <div class="setting-section">
+      <label for="ai-max-tokens">Max tokens:</label>
+      <input type="number" id="ai-max-tokens" min="100" max="16000" step="100" value="4000" />
+    </div>
+
+    <div class="setting-section">
+      <input type="checkbox" id="ai-auto-tag" />
+      <label for="ai-auto-tag">Auto-tag pages with AI</label>
+      <div class="settings-info-subheading setting-secondary-label">
+        Automatically suggest tags for visited pages (local classification only)
+      </div>
+    </div>
+
     <h3 data-string="settingsAppearanceHeading"></h3>
 
     <label for="dark-mode-container" data-string="settingsEnableDarkMode"></label>
@@ -220,6 +315,55 @@
         <input type="text" id="pac-url-input" placeholder="https://example.com/proxy.pac" />
       </div>
     </div>
+
+    <h3>AI Features</h3>
+
+    <div class="setting-section">
+      <input type="checkbox" id="ai-enabled" />
+      <label for="ai-enabled">Enable AI Features</label>
+      <div class="settings-info-subheading setting-secondary-label">
+        Enable AI-powered summarization, Q&A, and smart tagging
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <label for="ai-backend">AI Backend:</label>
+      <select id="ai-backend" class="form-select">
+        <option value="local">Local (free, offline, slower)</option>
+        <option value="cloud">Cloud (free tier, faster)</option>
+        <option value="hybrid">Hybrid (local + cloud)</option>
+      </select>
+    </div>
+
+    <div class="setting-section" id="cloud-provider-section">
+      <label for="ai-cloud-provider">Cloud Provider (all free):</label>
+      <select id="ai-cloud-provider" class="form-select">
+        <option value="groq">Groq (Recommended - fastest)</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="mistral">Mistral AI</option>
+        <option value="huggingface">Hugging Face</option>
+      </select>
+    </div>
+
+    <div class="setting-section" id="ai-model-section">
+      <label for="ai-model">Model:</label>
+      <select id="ai-model" class="form-select"></select>
+    </div>
+
+    <div class="setting-section" id="ai-api-key-section">
+      <label for="ai-api-key">API Key:</label>
+      <input type="password" id="ai-api-key" placeholder="Enter your free API key" style="width: 375px; max-width: 80vw;" />
+      <div class="settings-info-subheading setting-secondary-label" id="ai-signup-link"></div>
+    </div>
+
+    <div class="setting-section" id="ai-auto-tag-section">
+      <input type="checkbox" id="ai-auto-tag" />
+      <label for="ai-auto-tag">Auto-tag pages with AI</label>
+      <div class="settings-info-subheading setting-secondary-label">
+        Automatically add tags to visited pages using AI (runs locally)
+      </div>
+    </div>
+
     <div id="keymap-settings-container">
       <h3 data-string="settingsKeyboardShortcutsHeading"></h3>
       <div class="settings-info-subheading" data-string="settingsKeyboardShortcutsHelp"></div>

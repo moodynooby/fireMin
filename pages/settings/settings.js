@@ -578,6 +578,192 @@ preloadNextPage.addEventListener('change', function (e) {
   settings.set('preloadNextPage', e.target.checked)
 })
 
+// Tab suspension settings
+function initializeTabSuspensionDefaults () {
+  settings.get('autoSuspendTabs', function (value) {
+    if (value === undefined) settings.set('autoSuspendTabs', true)
+  })
+  settings.get('autoSuspendTimeout', function (value) {
+    if (value === undefined) settings.set('autoSuspendTimeout', 10)
+  })
+  settings.get('autoSuspendOnMemoryPressure', function (value) {
+    if (value === undefined) settings.set('autoSuspendOnMemoryPressure', true)
+  })
+  settings.get('memoryThresholdMB', function (value) {
+    if (value === undefined) settings.set('memoryThresholdMB', 2048)
+  })
+}
+
+initializeTabSuspensionDefaults()
+
+const autoSuspendCheckbox = document.getElementById('auto-suspend-tabs')
+const inactivityTimeoutSelect = document.getElementById('inactivity-timeout')
+const autoSuspendOnMemoryPressureCheckbox = document.getElementById('auto-suspend-on-memory-pressure')
+const memoryThresholdMBInput = document.getElementById('memory-threshold-mb')
+
+settings.get('autoSuspendTabs', function (value) {
+  autoSuspendCheckbox.checked = value !== false
+})
+settings.get('autoSuspendTimeout', function (value) {
+  inactivityTimeoutSelect.value = value || 10
+})
+settings.get('autoSuspendOnMemoryPressure', function (value) {
+  autoSuspendOnMemoryPressureCheckbox.checked = value !== false
+})
+settings.get('memoryThresholdMB', function (value) {
+  memoryThresholdMBInput.value = value || 2048
+})
+
+autoSuspendCheckbox.addEventListener('change', function (e) {
+  settings.set('autoSuspendTabs', e.target.checked)
+})
+
+inactivityTimeoutSelect.addEventListener('change', function (e) {
+  settings.set('autoSuspendTimeout', parseInt(e.target.value))
+})
+
+autoSuspendOnMemoryPressureCheckbox.addEventListener('change', function (e) {
+  settings.set('autoSuspendOnMemoryPressure', e.target.checked)
+})
+
+memoryThresholdMBInput.addEventListener('change', function (e) {
+  settings.set('memoryThresholdMB', parseInt(e.target.value))
+})
+
+// AI Settings
+function initializeAIDefaults () {
+  settings.get('aiEnabled', function (value) {
+    if (value === undefined) settings.set('aiEnabled', false)
+  })
+  settings.get('aiBackend', function (value) {
+    if (value === undefined) settings.set('aiBackend', 'hybrid')
+  })
+  settings.get('aiCloudProvider', function (value) {
+    if (value === undefined) settings.set('aiCloudProvider', 'groq')
+  })
+  settings.get('aiAutoTag', function (value) {
+    if (value === undefined) settings.set('aiAutoTag', false)
+  })
+}
+
+initializeAIDefaults()
+
+var aiProviders = {
+  groq: {
+    name: 'Groq',
+    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3.6-27b'],
+    defaultModel: 'llama-3.3-70b-versatile',
+    signupUrl: 'https://console.groq.com',
+    freeQuota: '30 RPM, 14.4K requests/day'
+  },
+  gemini: {
+    name: 'Google Gemini',
+    models: ['gemini-1.5-flash', 'gemini-1.5-pro'],
+    defaultModel: 'gemini-1.5-flash',
+    signupUrl: 'https://aistudio.google.com',
+    freeQuota: '15 RPM, 1M tokens/day'
+  },
+  mistral: {
+    name: 'Mistral AI',
+    models: ['mistral-small-latest', 'mistral-7b-instruct', 'open-mistral-7b'],
+    defaultModel: 'mistral-small-latest',
+    signupUrl: 'https://console.mistral.ai',
+    freeQuota: 'Free tier available'
+  },
+  huggingface: {
+    name: 'Hugging Face',
+    models: ['openai/gpt-oss-120b', 'deepseek-ai/DeepSeek-R1', 'meta-llama/Llama-3.3-70B-Instruct'],
+    defaultModel: 'openai/gpt-oss-120b',
+    signupUrl: 'https://huggingface.co/settings/tokens',
+    freeQuota: 'Free tier with many models'
+  }
+}
+
+var aiEnabledCheckbox = document.getElementById('ai-enabled')
+var aiBackendSelect = document.getElementById('ai-backend')
+var aiCloudProviderSelect = document.getElementById('ai-cloud-provider')
+var aiModelSelect = document.getElementById('ai-model')
+var aiApiKeyInput = document.getElementById('ai-api-key')
+var aiSignupLink = document.getElementById('ai-signup-link')
+var cloudProviderSection = document.getElementById('cloud-provider-section')
+var aiModelSection = document.getElementById('ai-model-section')
+var aiApiKeySection = document.getElementById('ai-api-key-section')
+var aiAutoTagCheckbox = document.getElementById('ai-auto-tag')
+
+function updateAIUI () {
+  var backend = aiBackendSelect.value
+  var provider = aiCloudProviderSelect.value
+  var providerInfo = aiProviders[provider]
+
+  cloudProviderSection.hidden = backend === 'local'
+  aiModelSection.hidden = backend === 'local'
+  aiApiKeySection.hidden = backend === 'local'
+
+  // populate model dropdown
+  aiModelSelect.innerHTML = ''
+  providerInfo.models.forEach(function (model) {
+    var option = document.createElement('option')
+    option.value = model
+    option.textContent = model
+    aiModelSelect.appendChild(option)
+  })
+
+  settings.get('aiModel', function (value) {
+    if (value && providerInfo.models.indexOf(value) !== -1) {
+      aiModelSelect.value = value
+    } else {
+      aiModelSelect.value = providerInfo.defaultModel
+    }
+  })
+
+  // update signup link
+  aiSignupLink.innerHTML = 'Get free API key at <a href="' + providerInfo.signupUrl + '" target="_blank">' + providerInfo.signupUrl + '</a> (' + providerInfo.freeQuota + ')'
+}
+
+settings.get('aiEnabled', function (value) {
+  aiEnabledCheckbox.checked = value === true
+})
+settings.get('aiBackend', function (value) {
+  aiBackendSelect.value = value || 'hybrid'
+  updateAIUI()
+})
+settings.get('aiCloudProvider', function (value) {
+  aiCloudProviderSelect.value = value || 'groq'
+  updateAIUI()
+})
+settings.get('aiApiKey', function (value) {
+  aiApiKeyInput.value = value || ''
+})
+settings.get('aiAutoTag', function (value) {
+  aiAutoTagCheckbox.checked = value === true
+})
+
+aiEnabledCheckbox.addEventListener('change', function (e) {
+  settings.set('aiEnabled', e.target.checked)
+})
+
+aiBackendSelect.addEventListener('change', function (e) {
+  settings.set('aiBackend', e.target.value)
+  updateAIUI()
+})
+
+aiCloudProviderSelect.addEventListener('change', function (e) {
+  settings.set('aiCloudProvider', e.target.value)
+  updateAIUI()
+})
+
+aiModelSelect.addEventListener('change', function (e) {
+  settings.set('aiModel', e.target.value)
+})
+
+aiApiKeyInput.addEventListener('change', function (e) {
+  settings.set('aiApiKey', e.target.value)
+})
+
+aiAutoTagCheckbox.addEventListener('change', function (e) {
+  settings.set('aiAutoTag', e.target.checked)
+})
+
 settings.listen('passwordManager', function (value) {
   passwordManagersDropdown.value = currentPasswordManager.name
 })
@@ -752,6 +938,137 @@ settings.get('customBangs', (value) => {
       bangslist.appendChild(createBang(bang.phrase, bang.snippet, bang.redirect))
     })
   }
+})
+
+// AI settings
+function initializeAIDefaults () {
+  settings.get('aiEnabled', function (value) {
+    if (value === undefined) settings.set('aiEnabled', false)
+  })
+  settings.get('aiBackend', function (value) {
+    if (value === undefined) settings.set('aiBackend', 'hybrid')
+  })
+  settings.get('aiCloudProvider', function (value) {
+    if (value === undefined) settings.set('aiCloudProvider', 'groq')
+  })
+  settings.get('aiApiKey', function (value) {
+    if (value === undefined) settings.set('aiApiKey', '')
+  })
+  settings.get('aiModel', function (value) {
+    if (value === undefined) settings.set('aiModel', 'llama-3.3-70b-versatile')
+  })
+  settings.get('aiMaxTokens', function (value) {
+    if (value === undefined) settings.set('aiMaxTokens', 4000)
+  })
+  settings.get('aiAutoTag', function (value) {
+    if (value === undefined) settings.set('aiAutoTag', false)
+  })
+}
+
+initializeAIDefaults()
+
+const aiEnabledCheckbox = document.getElementById('ai-enabled')
+const aiBackendSelect = document.getElementById('ai-backend')
+const aiCloudProviderSelect = document.getElementById('ai-cloud-provider')
+const aiApiKeyInput = document.getElementById('ai-api-key')
+const aiModelSelect = document.getElementById('ai-model')
+const aiMaxTokensInput = document.getElementById('ai-max-tokens')
+const aiAutoTagCheckbox = document.getElementById('ai-auto-tag')
+const aiProviderInfo = document.getElementById('ai-provider-info')
+
+const providerUrls = {
+  groq: 'Get a free key at <a href="https://console.groq.com" target="_blank">console.groq.com</a>',
+  gemini: 'Get a free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>',
+  mistral: 'Get a free key at <a href="https://console.mistral.ai" target="_blank">console.mistral.ai</a>',
+  huggingface: 'Get a free token at <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co/settings/tokens</a>'
+}
+
+const providerModels = {
+  groq: [
+    { value: 'llama-3.3-70b-versatile', text: 'Llama 3.3 70B (Recommended)' },
+    { value: 'llama-3.1-8b-instant', text: 'Llama 3.1 8B (Faster)' },
+    { value: 'qwen/qwen3.6-27b', text: 'Qwen 3.6 27B' }
+  ],
+  gemini: [
+    { value: 'gemini-1.5-flash', text: 'Gemini 1.5 Flash (Recommended)' },
+    { value: 'gemini-1.5-pro', text: 'Gemini 1.5 Pro' }
+  ],
+  mistral: [
+    { value: 'mistral-small-latest', text: 'Mistral Small (Recommended)' },
+    { value: 'mistral-7b-instruct', text: 'Mistral 7B' },
+    { value: 'open-mistral-7b', text: 'Open Mistral 7B' }
+  ],
+  huggingface: [
+    { value: 'openai/gpt-oss-120b', text: 'GPT-OSS 120B (Recommended)' },
+    { value: 'deepseek-ai/DeepSeek-R1', text: 'DeepSeek R1' },
+    { value: 'meta-llama/Llama-3.3-70B-Instruct', text: 'Llama 3.3 70B' }
+  ]
+}
+
+function updateProviderUI (provider) {
+  aiProviderInfo.innerHTML = providerUrls[provider] || ''
+
+  // Update model dropdown
+  aiModelSelect.innerHTML = ''
+  var models = providerModels[provider] || []
+  models.forEach(function (model) {
+    var option = document.createElement('option')
+    option.value = model.value
+    option.textContent = model.text
+    aiModelSelect.appendChild(option)
+  })
+}
+
+settings.get('aiEnabled', function (value) {
+  aiEnabledCheckbox.checked = value !== false
+})
+settings.get('aiBackend', function (value) {
+  aiBackendSelect.value = value || 'hybrid'
+})
+settings.get('aiCloudProvider', function (value) {
+  aiCloudProviderSelect.value = value || 'groq'
+  updateProviderUI(value || 'groq')
+})
+settings.get('aiApiKey', function (value) {
+  aiApiKeyInput.value = value || ''
+})
+settings.get('aiModel', function (value) {
+  if (value) aiModelSelect.value = value
+})
+settings.get('aiMaxTokens', function (value) {
+  aiMaxTokensInput.value = value || 4000
+})
+settings.get('aiAutoTag', function (value) {
+  aiAutoTagCheckbox.checked = value !== false
+})
+
+aiEnabledCheckbox.addEventListener('change', function (e) {
+  settings.set('aiEnabled', e.target.checked)
+})
+
+aiBackendSelect.addEventListener('change', function (e) {
+  settings.set('aiBackend', e.target.value)
+})
+
+aiCloudProviderSelect.addEventListener('change', function (e) {
+  settings.set('aiCloudProvider', e.target.value)
+  updateProviderUI(e.target.value)
+})
+
+aiApiKeyInput.addEventListener('input', function (e) {
+  settings.set('aiApiKey', e.target.value)
+})
+
+aiModelSelect.addEventListener('change', function (e) {
+  settings.set('aiModel', e.target.value)
+})
+
+aiMaxTokensInput.addEventListener('change', function (e) {
+  settings.set('aiMaxTokens', parseInt(e.target.value))
+})
+
+aiAutoTagCheckbox.addEventListener('change', function (e) {
+  settings.set('aiAutoTag', e.target.checked)
 })
 
 /* Settings search with fuzzy matching */

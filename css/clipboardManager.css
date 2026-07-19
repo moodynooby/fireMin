@@ -1,0 +1,133 @@
+#clipboard-viewer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: var(--theme-background-color);
+}
+
+#clipboard-viewer[hidden] {
+  display: none;
+}
+
+.clipboard-header {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dark-mode .clipboard-header {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.clipboard-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.clipboard-header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.clipboard-header-actions button {
+  background: none;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.clipboard-header-actions button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .clipboard-header-actions button {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.dark-mode .clipboard-header-actions button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#clipboard-history-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.clipboard-item {
+  padding: 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.clipboard-item:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.dark-mode .clipboard-item {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode .clipboard-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.clipboard-preview {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.clipboard-date {
+  font-size: 0.75rem;
+  opacity: 0.5;
+  margin-top: 0.25rem;
+}
+
+.clipboard-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.clipboard-item:hover .clipboard-actions {
+  opacity: 1;
+}
+
+.clipboard-actions button {
+  background: none;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.clipboard-actions button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .clipboard-actions button {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .clipboard-actions button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}

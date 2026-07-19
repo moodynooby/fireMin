@@ -8,6 +8,8 @@ const dragula = require('dragula')
 const settings = require('util/settings/settings.js')
 const urlParser = require('util/urlParser.js')
 const tabPreview = require('tabPreview.js')
+const tabSuspender = require('tabState/tabSuspender.js')
+const tabSuspender = require('tabState/tabSuspender.js')
 
 const tabEditor = require('navbar/tabEditor.js')
 const progressBar = require('navbar/progressBar.js')
@@ -67,6 +69,13 @@ const tabBar = {
       var pbIcon = document.createElement('i')
       pbIcon.className = 'icon-tab-is-private tab-icon tab-info-icon i carbon:view-off'
       iconArea.appendChild(pbIcon)
+    }
+
+    if (tabSuspender.isSuspended(data.id)) {
+      var suspIcon = document.createElement('i')
+      suspIcon.className = 'icon-tab-suspended tab-icon tab-info-icon i carbon:snowflake'
+      suspIcon.title = 'Tab suspended to save memory'
+      iconArea.appendChild(suspIcon)
     }
 
     var closeTabButton = document.createElement('button')
@@ -171,6 +180,14 @@ const tabBar = {
       tabEl.classList.remove('pinned')
     }
 
+    // update suspended state
+    if (tabSuspender.isSuspended(tabId)) {
+      tabEl.classList.add('tab-suspended')
+      tabEl.title = (tabData.title || 'Tab') + ' (Suspended - click to restore)'
+    } else {
+      tabEl.classList.remove('tab-suspended')
+    }
+
     // update tab title
     var tabTitle
 
@@ -225,6 +242,23 @@ const tabBar = {
     })
 
     var iconArea = tabEl.getElementsByClassName('tab-icon-area')[0]
+
+    // update suspended state
+    var suspendedIcon = tabEl.getElementsByClassName('icon-tab-suspended')[0]
+    if (tabSuspender.isSuspended(tabId)) {
+      tabEl.classList.add('tab-suspended')
+      if (!suspendedIcon) {
+        var sIcon = document.createElement('i')
+        sIcon.className = 'icon-tab-suspended tab-icon tab-info-icon i carbon:snowflake'
+        sIcon.title = 'Tab suspended to save memory — click to restore'
+        iconArea.appendChild(sIcon)
+      }
+    } else {
+      tabEl.classList.remove('tab-suspended')
+      if (suspendedIcon) {
+        suspendedIcon.remove()
+      }
+    }
 
     var insecureIcon = tabEl.getElementsByClassName('icon-tab-not-secure')[0]
     if (tabData.secure === true && insecureIcon) {
@@ -330,7 +364,7 @@ webviews.bindEvent('did-stop-loading', function (tabId) {
 })
 
 tasks.on('tab-updated', function (id, key) {
-  var updateKeys = ['title', 'secure', 'url', 'muted', 'hasAudio', 'pinned']
+  var updateKeys = ['title', 'secure', 'url', 'muted', 'hasAudio', 'pinned', 'suspended']
   if (updateKeys.includes(key)) {
     tabBar.updateTab(id)
   }

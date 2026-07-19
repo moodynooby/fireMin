@@ -179,6 +179,17 @@ function handleRequest (data, cb) {
         } else {
           addOrUpdateHistoryCache(item)
         }
+
+        // Auto-tag with AI if enabled and it's a new visit with extracted text
+        if (flags.isNewVisit && item.extractedText && item.extractedText.length > 100) {
+          try {
+            var tagSuggester = require('ai/tagSuggester.js')
+            tagSuggester.autoTagPage(item.url, item.extractedText)
+          } catch (e) {
+            // AI module might not be loaded, ignore
+          }
+        }
+
         cb({
           result: null,
           callbackId: callbackId

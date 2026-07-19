@@ -1,5 +1,7 @@
 var urlParser = require('util/urlParser.js')
 var settings = require('util/settings/settings.js')
+var tabSuspender = require('tabState/tabSuspender.js')
+var tabSuspender = require('tabState/tabSuspender.js')
 
 /* implements selecting webviews, switching between them, and creating new ones. */
 
@@ -221,6 +223,17 @@ const webviews = {
     webviews.emitEvent('view-hidden', webviews.selectedId)
 
     webviews.selectedId = id
+
+    // If the tab is suspended, unsuspend it first
+    if (tabSuspender && tabSuspender.isSuspended(id)) {
+      tabSuspender.unsuspend(id)
+      // After unsuspend, hasWebContents is false so the view will be created below
+    }
+
+    // create the view if it doesn't already exist
+    if (!webviews.hasViewForTab(id)) {
+      webviews.add(id)
+    }
 
     // create the view if it doesn't already exist
     if (!webviews.hasViewForTab(id)) {
