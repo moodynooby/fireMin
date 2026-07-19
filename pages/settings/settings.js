@@ -525,11 +525,23 @@ for (var manager in passwordManagers) {
   passwordManagersDropdown.appendChild(item)
 }
 
-// Import performance settings
-const performanceSettings = require('util/performance.js')
+// Performance settings (inlined since settings page loads via script tags, not browserify)
+function initializePerformanceDefaults () {
+  settings.get('enableHardwareAcceleration', function (value) {
+    if (value === undefined) settings.set('enableHardwareAcceleration', true)
+  })
+  settings.get('limitTabCaching', function (value) {
+    if (value === undefined) settings.set('limitTabCaching', false)
+  })
+  settings.get('maxCachedTabs', function (value) {
+    if (value === undefined) settings.set('maxCachedTabs', 5)
+  })
+  settings.get('preloadNextPage', function (value) {
+    if (value === undefined) settings.set('preloadNextPage', true)
+  })
+}
 
-// Initialize performance settings
-performanceSettings.initialize()
+initializePerformanceDefaults()
 
 // Setup performance settings handlers
 const hardwareAccel = document.getElementById('enable-hardware-acceleration')
@@ -537,29 +549,33 @@ const limitTabCache = document.getElementById('limit-tab-caching')
 const maxCachedTabs = document.getElementById('max-cached-tabs')
 const preloadNextPage = document.getElementById('preload-next-page')
 
-hardwareAccel.checked = settings.get('enableHardwareAcceleration')
-limitTabCache.checked = settings.get('limitTabCaching')
-maxCachedTabs.value = settings.get('maxCachedTabs')
-preloadNextPage.checked = settings.get('preloadNextPage')
+settings.get('enableHardwareAcceleration', function (value) {
+  hardwareAccel.checked = !!value
+})
+settings.get('limitTabCaching', function (value) {
+  limitTabCache.checked = !!value
+})
+settings.get('maxCachedTabs', function (value) {
+  maxCachedTabs.value = value || 5
+})
+settings.get('preloadNextPage', function (value) {
+  preloadNextPage.checked = value !== false
+})
 
 hardwareAccel.addEventListener('change', function (e) {
   settings.set('enableHardwareAcceleration', e.target.checked)
-  performanceSettings.applySettings()
 })
 
 limitTabCache.addEventListener('change', function (e) {
   settings.set('limitTabCaching', e.target.checked)
-  performanceSettings.applySettings()
 })
 
 maxCachedTabs.addEventListener('change', function (e) {
   settings.set('maxCachedTabs', parseInt(e.target.value))
-  performanceSettings.applySettings()
 })
 
 preloadNextPage.addEventListener('change', function (e) {
   settings.set('preloadNextPage', e.target.checked)
-  performanceSettings.applySettings()
 })
 
 settings.listen('passwordManager', function (value) {
@@ -740,7 +756,7 @@ settings.get('customBangs', (value) => {
 
 /* Settings search with fuzzy matching */
 
-var Fuse = require('fuse.js')
+var Fuse = window.Fuse
 
 var settingsSearchInput = document.getElementById('settings-search-input')
 var settingsContainer = document.querySelector('.settings-container')

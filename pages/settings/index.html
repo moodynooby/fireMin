@@ -261,6 +261,17 @@
   <script src="../../js/util/theme.js"></script>
   <script src="../../js/util/passwordManager.js"></script>
   <script src="../../dist/localization.build.js"></script>
+  <script>
+    // Shim to load fuse.js CJS module in browser context
+    var module = { exports: {} };
+    var exports = module.exports;
+  </script>
+  <script src="../../node_modules/.pnpm/fuse.js@7.5.0/node_modules/fuse.js/dist/fuse.cjs"></script>
+  <script>
+    window.Fuse = module.exports;
+    module = undefined;
+    exports = undefined;
+  </script>
   <script src="settings.js"></script>
 
 </body>

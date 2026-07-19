@@ -16,7 +16,7 @@ var animations = {
       translateY: [-8, 0],
       duration: options && options.duration || 150,
       ease: 'outQuad'
-    }).finished
+    })
   },
   slideUp: function (el, options) {
     if (prefersReducedMotion) {
@@ -28,7 +28,7 @@ var animations = {
       translateY: [0, -8],
       duration: options && options.duration || 120,
       ease: 'inQuad'
-    }).finished.then(function () {
+    }).then(function () {
       el.hidden = true
     })
   },
@@ -45,7 +45,7 @@ var animations = {
       translateY: ['100%', '0%'],
       duration: options && options.duration || 200,
       ease: 'outQuad'
-    }).finished
+    })
   },
   slideOutBottom: function (el, options) {
     if (prefersReducedMotion) {
@@ -57,7 +57,7 @@ var animations = {
       translateY: ['0%', '100%'],
       duration: options && options.duration || 150,
       ease: 'inQuad'
-    }).finished.then(function () {
+    }).then(function () {
       el.hidden = true
     })
   },
@@ -71,7 +71,7 @@ var animations = {
       opacity: [0, 1],
       duration: options && options.duration || 150,
       ease: 'outQuad'
-    }).finished
+    })
   },
   fadeOut: function (el, options) {
     if (prefersReducedMotion) {
@@ -82,7 +82,7 @@ var animations = {
       opacity: [1, 0],
       duration: options && options.duration || 120,
       ease: 'inQuad'
-    }).finished
+    })
   },
   scaleIn: function (el, options) {
     if (prefersReducedMotion) {
@@ -98,7 +98,7 @@ var animations = {
       scale: [0.95, 1],
       duration: options && options.duration || 150,
       ease: 'outQuad'
-    }).finished
+    })
   },
   scaleOut: function (el, options) {
     if (prefersReducedMotion) {
@@ -110,7 +110,7 @@ var animations = {
       scale: [1, 0.95],
       duration: options && options.duration || 120,
       ease: 'inQuad'
-    }).finished.then(function () {
+    }).then(function () {
       el.hidden = true
     })
   }
