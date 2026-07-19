@@ -9,6 +9,7 @@ var focusMode = require('focusMode.js')
 var tabBar = require('navbar/tabBar.js')
 var tabEditor = require('navbar/tabEditor.js')
 var searchbar = require('searchbar/searchbar.js')
+var toast = require('util/toast.js')
 
 /* creates a new task */
 
@@ -124,7 +125,11 @@ function closeTab(tabId) {
     return
   }
 
-  if (tabId === tabs.getSelected()) {
+  var tabData = tabs.get(tabId)
+  var savedTab = tabData ? Object.assign({}, tabData) : null
+  var wasSelected = (tabId === tabs.getSelected())
+
+  if (wasSelected) {
     var currentIndex = tabs.getIndex(tabs.getSelected())
     var nextTab =
       tabs.getAtIndex(currentIndex - 1) || tabs.getAtIndex(currentIndex + 1)
@@ -138,6 +143,22 @@ function closeTab(tabId) {
     }
   } else {
     destroyTab(tabId)
+  }
+
+  if (savedTab) {
+    var tabTitle = savedTab.title || savedTab.url || l('newTabLabel')
+    if (tabTitle.length > 40) tabTitle = tabTitle.substring(0, 40) + '...'
+
+    toast.show(tabTitle, {
+      duration: 4000,
+      action: {
+        label: l('restoreTab') || 'Undo',
+        handler: function () {
+          var restored = tabs.add(savedTab)
+          addTab(restored, { enterEditMode: false })
+        }
+      }
+    })
   }
 }
 

@@ -1,6 +1,8 @@
 const webviews = require('webviews.js')
 const settings = require('util/settings/settings.js')
 const PasswordManagers = require('passwordManager/passwordManager.js')
+const toast = require('util/toast.js')
+const animations = require('util/animations.js')
 
 const passwordCapture = {
   bar: document.getElementById('password-capture-bar'),
@@ -15,7 +17,7 @@ const passwordCapture = {
   barHeight: 0,
   showCaptureBar: function (username, password) {
     passwordCapture.description.textContent = l('passwordCaptureSavePassword').replace('%s', passwordCapture.currentDomain)
-    passwordCapture.bar.hidden = false
+    animations.slideDown(passwordCapture.bar)
 
     passwordCapture.passwordInput.type = 'password'
     passwordCapture.revealButton.classList.add('carbon:view')
@@ -30,7 +32,7 @@ const passwordCapture = {
   hideCaptureBar: function () {
     webviews.adjustMargin([passwordCapture.barHeight * -1, 0, 0, 0])
 
-    passwordCapture.bar.hidden = true
+    animations.slideUp(passwordCapture.bar)
     passwordCapture.usernameInput.value = ''
     passwordCapture.passwordInput.value = ''
     passwordCapture.currentDomain = null
@@ -91,6 +93,7 @@ const passwordCapture = {
           manager.saveCredential(passwordCapture.currentDomain, passwordCapture.usernameInput.value, passwordCapture.passwordInput.value)
 
           passwordCapture.hideCaptureBar()
+          toast.show(l('passwordCaptureSave') + ' — ' + passwordCapture.currentDomain, { type: 'success', duration: 3000 })
         })
       }
     })

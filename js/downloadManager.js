@@ -1,5 +1,7 @@
 var webviews = require('webviews.js')
 const remoteMenu = require('remoteMenuRenderer.js')
+const toast = require('util/toast.js')
+const animations = require('util/animations.js')
 
 function getFileSizeString (bytes) {
   const prefixes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
@@ -27,14 +29,14 @@ const downloadManager = {
   show: function () {
     if (!downloadManager.isShown) {
       downloadManager.isShown = true
-      downloadManager.bar.hidden = false
+      animations.slideInBottom(downloadManager.bar)
       webviews.adjustMargin([0, 0, downloadManager.height, 0])
     }
   },
   hide: function () {
     if (downloadManager.isShown) {
       downloadManager.isShown = false
-      downloadManager.bar.hidden = true
+      animations.slideOutBottom(downloadManager.bar)
       webviews.adjustMargin([0, 0, downloadManager.height * -1, 0])
 
       // remove all completed or failed items
@@ -150,13 +152,14 @@ const downloadManager = {
     const elements = downloadManager.downloadBarElements[downloadItem.path]
 
     if (downloadItem.status === 'completed') {
-      elements.container.classList.remove('loading')
-      elements.container.classList.add('completed')
-      elements.progress.hidden = true
-      elements.dropdown.hidden = true
-      elements.openFolder.hidden = false
-      elements.infoBox.textContent = l('downloadStateCompleted')
-      elements.detailedInfoBox.textContent = l('downloadStateCompleted')
+        elements.container.classList.remove('loading')
+        elements.container.classList.add('completed')
+        elements.progress.hidden = true
+        elements.dropdown.hidden = true
+        elements.openFolder.hidden = false
+        elements.infoBox.textContent = l('downloadStateCompleted')
+        elements.detailedInfoBox.textContent = l('downloadStateCompleted')
+        toast.show(downloadItem.name + ' — ' + l('downloadStateCompleted'), { type: 'success', duration: 4000 })
     } else if (downloadItem.status === 'interrupted') {
       elements.container.classList.remove('loading')
       elements.container.classList.remove('completed')
@@ -165,6 +168,7 @@ const downloadManager = {
       elements.openFolder.hidden = true
       elements.infoBox.textContent = l('downloadStateFailed')
       elements.detailedInfoBox.textContent = l('downloadStateFailed')
+      toast.show(downloadItem.name + ' — ' + l('downloadStateFailed'), { type: 'error', duration: 5000 })
     } else {
       elements.container.classList.add('loading')
       elements.container.classList.remove('completed')

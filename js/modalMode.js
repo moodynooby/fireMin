@@ -1,6 +1,7 @@
 let isModalMode = false
 
 const overlay = document.getElementById('overlay')
+var animations = require('util/animations.js')
 
 const modalMode = {
   onDismiss: null,
@@ -19,8 +20,11 @@ const modalMode = {
     isModalMode = enabled
     if (enabled) {
       document.body.classList.add('is-modal-mode')
+      animations.fadeIn(overlay, { duration: 200 })
     } else {
-      document.body.classList.remove('is-modal-mode')
+      animations.fadeOut(overlay, { duration: 150 }).then(function () {
+        document.body.classList.remove('is-modal-mode')
+      })
     }
   }
 }

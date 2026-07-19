@@ -1,4 +1,5 @@
 const webviews = require('webviews.js')
+const toast = require('util/toast.js')
 
 const pageTranslations = {
   languages: [
@@ -85,6 +86,9 @@ const pageTranslations = {
   },
   translateInto(tabId, language) {
     webviews.callAsync(tabId, 'send', ['translate-page', language])
+    var formatter = new Intl.DisplayNames([navigator.language], { type: 'language' })
+    var langName = formatter.of(language) || language
+    toast.show('Translating to ' + langName + '...', { type: 'success', duration: 3000 })
   }
 }
 

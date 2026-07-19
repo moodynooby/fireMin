@@ -179,6 +179,8 @@ require('searchbar/bookmarkManager.js').initialize()
 require('searchbar/historyViewer.js').initialize()
 require('searchbar/shortcutButtons.js').initialize()
 require('searchbar/calculatorPlugin.js').initialize()
+require('commandPalette.js').initialize()
+require('tabPreview.js').initialize()
 
 // once everything's loaded, start the session
 require('sessionRestore.js').restore()

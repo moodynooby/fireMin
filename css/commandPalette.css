@@ -1,0 +1,34 @@
+#palette-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  padding-top: 15vh;
+  z-index: 10000;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.dark-mode #palette-overlay,
+.dark-theme #palette-overlay {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#palette-overlay .palette-item:hover,
+#palette-overlay .palette-item.active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.dark-mode #palette-overlay .palette-item:hover,
+.dark-mode #palette-overlay .palette-item.active,
+.dark-theme #palette-overlay .palette-item:hover,
+.dark-theme #palette-overlay .palette-item.active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #palette-overlay {
+    transition: none;
+  }
+}

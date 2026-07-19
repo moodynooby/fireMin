@@ -738,3 +738,91 @@ settings.get('customBangs', (value) => {
   }
 })
 
+/* Settings search with fuzzy matching */
+
+var Fuse = require('fuse.js')
+
+var settingsSearchInput = document.getElementById('settings-search-input')
+var settingsContainer = document.querySelector('.settings-container')
+
+function buildSettingsIndex () {
+  var sections = settingsContainer.querySelectorAll('h3')
+  var items = []
+
+  sections.forEach(function (h3) {
+    var sectionName = h3.textContent.trim()
+    var nextEl = h3.nextElementSibling
+    var sectionText = sectionName
+
+    while (nextEl && nextEl.tagName !== 'H3') {
+      sectionText += ' ' + (nextEl.textContent || '')
+      nextEl = nextEl.nextElementSibling
+    }
+
+    items.push({
+      element: h3,
+      section: sectionName,
+      text: sectionText.toLowerCase()
+    })
+  })
+
+  return items
+}
+
+var settingsIndex = []
+var fuseInstance = null
+
+function initSettingsSearch () {
+  settingsIndex = buildSettingsIndex()
+  fuseInstance = new Fuse(settingsIndex, {
+    keys: ['section', 'text'],
+    threshold: 0.4,
+    includeMatches: true
+  })
+}
+
+function filterSettings (query) {
+  if (!fuseInstance) return
+
+  if (!query) {
+    settingsContainer.querySelectorAll('h3').forEach(function (h3) {
+      h3.removeAttribute('data-hidden')
+      var nextEl = h3.nextElementSibling
+      while (nextEl && nextEl.tagName !== 'H3') {
+        nextEl.removeAttribute('data-hidden')
+        nextEl = nextEl.nextElementSibling
+      }
+    })
+    return
+  }
+
+  var results = fuseInstance.search(query)
+  var matchedSections = new Set(results.map(function (r) { return r.item.section }))
+
+  settingsContainer.querySelectorAll('h3').forEach(function (h3) {
+    var sectionName = h3.textContent.trim()
+    var isMatch = matchedSections.has(sectionName)
+    h3.setAttribute('data-hidden', isMatch ? 'false' : 'true')
+
+    var nextEl = h3.nextElementSibling
+    while (nextEl && nextEl.tagName !== 'H3') {
+      nextEl.setAttribute('data-hidden', isMatch ? 'false' : 'true')
+      nextEl = nextEl.nextElementSibling
+    }
+  })
+}
+
+settingsSearchInput.addEventListener('input', function () {
+  filterSettings(this.value.trim())
+})
+
+settingsSearchInput.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    this.value = ''
+    filterSettings('')
+    this.blur()
+  }
+})
+
+setTimeout(initSettingsSearch, 100)
+

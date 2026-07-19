@@ -1,6 +1,7 @@
 var webviews = require('webviews.js')
 var keybindings = require('keybindings.js')
 var PDFViewer = require('pdfViewer.js')
+var animations = require('util/animations.js')
 
 var findinpage = {
   container: document.getElementById('findinpage-bar'),
@@ -39,7 +40,7 @@ var findinpage = {
     }
 
     findinpage.counter.textContent = ''
-    findinpage.container.hidden = false
+    animations.slideDown(findinpage.container)
     findinpage.input.focus()
     findinpage.input.select()
 
@@ -51,7 +52,7 @@ var findinpage = {
     options = options || {}
     var action = options.action || 'keepSelection'
 
-    findinpage.container.hidden = true
+    animations.slideUp(findinpage.container)
 
     if (findinpage.activeTab) {
       webviews.callAsync(findinpage.activeTab, 'stopFindInPage', action)

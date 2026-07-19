@@ -4,6 +4,7 @@
 
 const { clipboard } = require('electron')
 const searchbarPlugins = require('searchbar/searchbarPlugins.js')
+const toast = require('util/toast.js')
 const Parser = require('expr-eval').Parser
 
 const math = new Parser()
@@ -53,10 +54,9 @@ function doMath (text, input, inputFlags) {
     const item = container.childNodes[0]
     item.addEventListener('click', (e) => {
       const titleEl = item.querySelector('.title')
-      const descriptionBlockEl = item.querySelector('.description-block')
 
       clipboard.writeText(titleEl.innerText)
-      descriptionBlockEl.innerText = `${l('copied')}!`
+      toast.show(l('copied') + '!', { type: 'success', duration: 1500 })
     })
   }
 }

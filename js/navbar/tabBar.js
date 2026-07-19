@@ -7,6 +7,7 @@ const tabAudio = require('tabAudio.js')
 const dragula = require('dragula')
 const settings = require('util/settings/settings.js')
 const urlParser = require('util/urlParser.js')
+const tabPreview = require('tabPreview.js')
 
 const tabEditor = require('navbar/tabEditor.js')
 const progressBar = require('navbar/progressBar.js')
@@ -119,6 +120,19 @@ const tabBar = {
           tabBar.events.emit('tab-closed', data.id)
         }
       }
+    })
+
+    var previewShowTimer = null
+    tabEl.addEventListener('mouseenter', function () {
+      if (tabs.getSelected() === data.id) return
+      previewShowTimer = setTimeout(function () {
+        tabPreview.show(data.id, tabEl)
+      }, 400)
+    })
+
+    tabEl.addEventListener('mouseleave', function () {
+      clearTimeout(previewShowTimer)
+      tabPreview.hide()
     })
 
     tabEl.addEventListener('wheel', function (e) {

@@ -1,0 +1,91 @@
+#toast-container {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgb(41, 44, 52);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: auto;
+  cursor: pointer;
+  max-width: 420px;
+  min-width: 200px;
+}
+
+.toast-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-exit {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast-text {
+  flex: 1;
+}
+
+.toast-action {
+  color: #CB2023;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.toast-action:hover {
+  background: rgba(203, 32, 35, 0.15);
+}
+
+.toast-success {
+  background: rgb(34, 85, 51);
+}
+
+.toast-error {
+  background: rgb(153, 34, 34);
+}
+
+.toast-warning {
+  background: rgb(153, 119, 34);
+}
+
+/* dark theme overrides */
+.dark-mode .toast,
+.dark-theme .toast {
+  background: rgb(52, 58, 68);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: opacity 0.05s ease;
+    transform: none;
+  }
+  .toast-visible {
+    transform: none;
+  }
+  .toast-exit {
+    transform: none;
+  }
+}

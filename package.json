@@ -31,12 +31,14 @@
   "dependencies": {
     "@browsermt/bergamot-translator": "^0.4.9",
     "@electron/fuses": "^1.7.0",
+    "animejs": "^4.5.0",
     "bootstrap-icons": "^1.13.1",
     "chokidar": "^3.6.0",
     "dexie": "^3.0.3",
     "dragula": "github:minbrowser/dragula",
     "electron-squirrel-startup": "^1.0.0",
     "expr-eval": "^2.0.2",
+    "fuse.js": "^7.5.0",
     "node-abi": "^3.8.0",
     "papaparse": "^5.5.1",
     "pdfjs-dist": "4.2.67",
@@ -45,6 +47,7 @@
     "regedit": "^3.0.3",
     "sortablejs": "^1.15.1",
     "stemmer": "^1.0.5",
+    "toastify-js": "^1.12.0",
     "write-file-atomic": "^6.0.0"
   },
   "devDependencies": {

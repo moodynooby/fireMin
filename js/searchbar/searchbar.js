@@ -5,6 +5,7 @@ var keybindings = require('keybindings.js')
 var urlParser = require('util/urlParser.js')
 var searchbarPlugins = require('searchbar/searchbarPlugins.js')
 var keyboardNavigationHelper = require('util/keyboardNavigationHelper.js')
+var animations = require('util/animations.js')
 
 function openURLInBackground (url) { // used to open a url in the background, without leaving the searchbar
   searchbar.events.emit('url-selected', { url: url, background: true })
@@ -20,14 +21,14 @@ var searchbar = {
   associatedInput: null,
   events: new EventEmitter(),
   show: function (associatedInput) {
-    searchbar.el.hidden = false
     searchbar.associatedInput = associatedInput
+    animations.slideDown(searchbar.el)
   },
   hide: function () {
     searchbar.associatedInput = null
-    searchbar.el.hidden = true
-
-    searchbarPlugins.clearAll()
+    animations.slideUp(searchbar.el).then(function () {
+      searchbarPlugins.clearAll()
+    })
   },
   getValue: function () {
     var text = searchbar.associatedInput.value
